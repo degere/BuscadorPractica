@@ -1,0 +1,33 @@
+{
+  "carrera": "Analista Programador / Informática",
+  "palabras_rol": [
+    "programador",
+    "desarrollador",
+    "developer",
+    "software",
+    "backend",
+    "frontend",
+    "full stack",
+    "python",
+    "django",
+    "informatica",
+    "sql",
+    "web",
+    "devops",
+    "inteligencia artificial",
+    "automatizacion"
+  ],
+  "tipo_practica": true,
+  "tipo_junior": true,
+  "ubicacion": "",
+  "incluir_remoto": true,
+  "fuentes": {
+    "chiletrabajos": true,
+    "firstjob": true,
+    "getonboard": true
+  },
+  "firstjob_paginas": 4,
+  "correo_destino": "gamboavictor0@gmail.com",
+  "enviar_auto": true,
+  "auto_horas": 8.0
+}
