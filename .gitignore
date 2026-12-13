@@ -1,3 +1,6 @@
 secretos.json
+dist/secretos.json
 seen.json.bak
 __pycache__/
+build/
+*.spec

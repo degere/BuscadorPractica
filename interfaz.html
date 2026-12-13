@@ -5,83 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="token" content="__TOKEN__">
 <title>Buscador de prácticas</title>
-<style>
-:root{
-  --niebla:#edf1f5; --papel:#ffffff; --tinta:#0f1e33; --pizarra:#5b6b7f; --linea:#d5dde6;
-  --azul:#1546a8; --azul-tx:#ffffff; --copihue:#d2342a; --campo:#f5f7fa;
-  color-scheme: light dark;
-}
-@media (prefers-color-scheme: dark){
-  :root{ --niebla:#0c1624; --papel:#132033; --tinta:#e8eef6; --pizarra:#93a3b8; --linea:#25364d;
-         --azul:#6f9bff; --azul-tx:#0c1624; --copihue:#ff6a5e; --campo:#0f1b2d; }
-}
-*{box-sizing:border-box}
-html,body{height:100%}
-body{margin:0;background:var(--niebla);color:var(--tinta);
-  font:15px/1.5 "Segoe UI Variable","Segoe UI",system-ui,-apple-system,sans-serif}
-h1,h2,h3{margin:0;font-weight:600}
-.app{display:grid;grid-template-columns:360px 1fr;min-height:100%}
-aside{background:var(--papel);border-right:1px solid var(--linea);padding:28px 24px 96px;position:relative;
-  height:100vh;position:sticky;top:0;overflow-y:auto}
-main{padding:32px clamp(20px,4vw,56px) 64px;max-width:960px}
-.marca{font:600 26px/1.15 Georgia,"Times New Roman",serif;letter-spacing:-.01em}
-.sub{color:var(--pizarra);margin:6px 0 28px}
-aside h2{font-size:16px;margin:30px 0 12px}
-label{display:block;font-size:13px;color:var(--pizarra);margin:14px 0 5px}
-input[type=text],input[type=password],input[type=email],input[type=number],select,.chipbox{
-  width:100%;background:var(--campo);border:1px solid var(--linea);border-radius:8px;
-  padding:9px 11px;color:var(--tinta);font:inherit}
-input:focus-visible,select:focus-visible,button:focus-visible,.chipbox:focus-within{outline:2px solid var(--azul);outline-offset:1px}
-.chipbox{display:flex;flex-wrap:wrap;gap:6px;padding:6px}
-.chipbox input{flex:1;min-width:90px;border:0;background:transparent;padding:4px 5px;font:inherit;color:var(--tinta);outline:none}
-.chip{display:inline-flex;align-items:center;gap:4px;background:var(--papel);border:1px solid var(--linea);
-  border-radius:6px;padding:2px 4px 2px 9px;font-size:13px}
-.chip button{border:0;background:none;color:var(--pizarra);cursor:pointer;font-size:15px;line-height:1;padding:2px 5px}
-.ayuda{font-size:12.5px;color:var(--pizarra);margin:5px 0 0}
-.fila{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:7px 0}
-.fila span{font-size:14.5px}
-.sw{position:relative;width:38px;height:22px;flex:none}
-.sw input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
-.sw i{position:absolute;inset:0;background:var(--linea);border-radius:99px;transition:background .15s}
-.sw i::after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .15s}
-.sw input:checked+i{background:var(--azul)}
-.sw input:checked+i::after{transform:translateX(16px)}
-.sw input:focus-visible+i{outline:2px solid var(--azul);outline-offset:2px}
-.dos{display:grid;grid-template-columns:1fr 84px;gap:10px;align-items:end}
-.btn{border:1px solid var(--linea);background:var(--papel);color:var(--tinta);border-radius:8px;padding:9px 14px;font:inherit;cursor:pointer}
-.btn:hover{border-color:var(--pizarra)}
-.btn.pri{background:var(--azul);color:var(--azul-tx);border-color:var(--azul);font-weight:600}
-.btn[disabled]{opacity:.6;cursor:progress}
-.pie{position:fixed;left:0;bottom:0;width:360px;background:var(--papel);border-top:1px solid var(--linea);padding:14px 24px}
-.pie .btn{width:100%}
-.cab{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:6px}
-.cab h2{font:600 24px/1.2 Georgia,"Times New Roman",serif}
-.cuenta{color:var(--pizarra);margin:2px 0 18px;min-height:22px}
-.filtro{margin-bottom:6px}
-.aviso{display:grid;grid-template-columns:14px 1fr;gap:10px;padding:14px 0;border-top:1px solid var(--linea)}
-.punto{width:9px;height:9px;border-radius:50%;margin-top:8px}
-.nuevo .punto{background:var(--copihue)}
-.aviso a{color:var(--tinta);text-decoration:none;font-weight:500;font-size:16px}
-.nuevo a{font-weight:650}
-.aviso a:hover{color:var(--azul);text-decoration:underline}
-.meta{color:var(--pizarra);font-size:13px;margin-top:2px}
-.meta b{font-weight:600;color:var(--tinta)}
-.det{color:var(--pizarra);font-size:13.5px;margin-top:4px;max-width:70ch}
-.aviso:last-child{border-bottom:1px solid var(--linea)}
-.vacio{padding:40px 0;color:var(--pizarra);max-width:52ch;border-top:1px solid var(--linea)}
-.vacio strong{display:block;color:var(--tinta);font-size:17px;margin-bottom:4px}
-.aviso-err{border:1px solid var(--copihue);border-radius:8px;padding:10px 14px;margin:0 0 14px;font-size:14px}
-.cargando .aviso{opacity:.35}
-.toast{position:fixed;right:20px;bottom:20px;background:var(--tinta);color:var(--niebla);padding:11px 16px;border-radius:8px;
-  max-width:min(420px,calc(100vw - 40px));opacity:0;transform:translateY(8px);transition:opacity .2s,transform .2s;pointer-events:none}
-.toast.on{opacity:1;transform:none}
-@media (max-width:860px){
-  .app{grid-template-columns:1fr}
-  aside{position:static;height:auto;border-right:0;border-bottom:1px solid var(--linea);padding-bottom:24px}
-  .pie{position:static;width:auto;border:0;padding:18px 0 0}
-}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
-</style>
+<link rel="stylesheet" href="/estilos.css">
 </head>
 <body>
 <div class="app">
@@ -127,11 +51,8 @@ input:focus-visible,select:focus-visible,button:focus-visible,.chipbox:focus-wit
   <p class="ayuda">Solo muestran avisos abiertos a candidatos de Chile, de Latinoamérica o de cualquier país. Necesitan el tick «Incluir avisos en inglés».</p>
 
   <h2>Avisos por correo</h2>
-  <label for="user">Gmail que envía</label>
-  <input type="email" id="user" autocomplete="off">
-  <label for="clave">Contraseña de aplicación</label>
-  <input type="password" id="clave" autocomplete="new-password">
-  <p class="ayuda" id="ayclave">Es la clave de 16 letras que crea Google, no tu contraseña normal.</p>
+  <div class="fila" style="padding-top:2px"><span>Cuenta que envía</span><b id="remitente" style="font-size:13.5px">…</b></div>
+  <p class="ayuda" style="margin:2px 0 0">Cuenta fija de envío, no se puede cambiar aquí.</p>
   <label for="dest">Recibir los avisos en</label>
   <input type="email" id="dest" placeholder="Si lo dejas vacío, el mismo Gmail">
   <div class="fila" style="margin-top:10px"><span>Enviar lo nuevo en cada búsqueda</span><label class="sw"><input type="checkbox" id="env"><i></i></label></div>
@@ -146,7 +67,10 @@ input:focus-visible,select:focus-visible,button:focus-visible,.chipbox:focus-wit
 <main>
   <div class="cab">
     <h2>Avisos que coinciden</h2>
-    <button class="btn pri" id="buscar" type="button">Buscar ahora</button>
+    <div style="display:flex;gap:10px">
+      <button class="btn" id="abrirchrome" type="button" title="Abrir esta página en tu navegador">Abrir en Chrome</button>
+      <button class="btn pri" id="buscar" type="button">Buscar ahora</button>
+    </div>
   </div>
   <p class="cuenta" id="cuenta"></p>
   <div id="errores"></div>
@@ -159,7 +83,7 @@ input:focus-visible,select:focus-visible,button:focus-visible,.chipbox:focus-wit
 <script>
 const TOKEN = document.querySelector('meta[name=token]').content;
 const $ = id => document.getElementById(id);
-let presets = {}, palabras = [], avisos = [], tieneClave = false;
+let presets = {}, palabras = [], avisos = [];
 
 async function api(ruta, cuerpo) {
   const r = await fetch(ruta, {
@@ -212,7 +136,7 @@ function leer() {
     fuentes: f, firstjob_paginas: +$("pag").value || 4,
     correo_destino: $("dest").value, enviar_auto: $("env").checked,
     auto_horas: +$("horas").value || 0,
-    smtp_user: $("user").value, smtp_password: $("clave").value, jooble_key: $("jkey").value
+    jooble_key: $("jkey").value
   };
 }
 function poner(d) {
@@ -224,8 +148,7 @@ function poner(d) {
   document.querySelectorAll("[data-f]").forEach(x => x.checked = !!c.fuentes[x.dataset.f]);
   $("pag").value = c.firstjob_paginas; $("dest").value = c.correo_destino;
   $("env").checked = c.enviar_auto; $("horas").value = c.auto_horas;
-  $("user").value = d.smtp_user; tieneClave = d.tiene_clave;
-  $("clave").placeholder = tieneClave ? "Ya está guardada" : "";
+  $("remitente").textContent = d.smtp_user || "sin configurar";
   $("jkey").placeholder = d.tiene_jooble ? "Ya está guardada" : "";
 }
 function mostrar(r) {
@@ -262,7 +185,8 @@ function dibujarLista() {
     const t = document.createElement("a"); t.href = a.url; t.target = "_blank"; t.rel = "noopener noreferrer"; t.textContent = a.titulo;
     const m = document.createElement("div"); m.className = "meta";
     const b = document.createElement("b"); b.textContent = a.fuente;
-    m.append(b, a.nuevo ? " · nuevo" : ""); c.append(t, m);
+    m.append(b);
+    if (a.nuevo) { const e = document.createElement("span"); e.className = "etiqueta"; e.textContent = "Nuevo"; m.appendChild(e); } c.append(t, m);
     if (a.detalle) { const x = document.createElement("div"); x.className = "det"; x.textContent = a.detalle; c.appendChild(x); }
     d.append(p, c); l.appendChild(d);
   });
@@ -276,15 +200,17 @@ async function accion(btn, txt, fn) {
 }
 $("buscar").onclick = () => accion($("buscar"), "Buscando…", async () => {
   $("lista").classList.add("cargando");
-  try { mostrar(await api("/api/buscar", leer())); $("clave").value = ""; $("jkey").value = ""; tieneClave = tieneClave || true; }
+  try { mostrar(await api("/api/buscar", leer())); $("jkey").value = ""; }
   finally { $("lista").classList.remove("cargando"); }
 });
 $("guardar").onclick = () => accion($("guardar"), "Guardando…", async () => {
-  await api("/api/guardar", leer()); $("clave").value = ""; $("jkey").value = ""; aviso("Ajustes guardados.");
+  await api("/api/guardar", leer()); $("jkey").value = ""; aviso("Ajustes guardados.");
 });
 $("prueba").onclick = () => accion($("prueba"), "Enviando…", async () => {
-  const r = await api("/api/prueba", leer()); $("clave").value = ""; $("jkey").value = ""; aviso("Correo de prueba enviado a " + r.destino + ".");
+  const r = await api("/api/prueba", leer()); $("jkey").value = ""; aviso("Correo de prueba enviado a " + r.destino + ".");
 });
+
+$("abrirchrome").onclick = () => window.open(location.href, "_blank");
 
 api("/api/estado").then(d => { poner(d); if (d.ultimo && d.ultimo.cuando) mostrar(d.ultimo); else mostrar({}); })
   .catch(e => aviso(e.message));

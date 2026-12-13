@@ -26,6 +26,18 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 BASE = Path(__file__).resolve().parent
+if getattr(sys, "frozen", False):
+    # Empaquetado como .exe: los datos se guardan junto al ejecutable y los
+    # recursos (html/css) se extraen en la carpeta temporal de PyInstaller.
+    BASE = Path(sys.executable).resolve().parent
+    _RECURSOS = Path(getattr(sys, "_MEIPASS", BASE))
+else:
+    _RECURSOS = BASE
+
+
+def ruta_recurso(nombre):
+    return _RECURSOS / nombre
+
 CONFIG_FILE = BASE / "config.json"      # ajustes de búsqueda (se pueden subir a GitHub)
 SECRETS_FILE = BASE / "secretos.json"   # correo y contraseña (SOLO en tu PC)
 SEEN_FILE = BASE / "seen.json"          # avisos que ya te enviaron por correo
@@ -481,7 +493,8 @@ def fuente_weworkremotely(cfg):
         return []
     out, vistos, error = [], set(), None
     for cat in ("remote-programming-jobs", "remote-full-stack-programming-jobs",
-                "remote-back-end-programming-jobs"):
+                "remote-back-end-programming-jobs", "remote-design-jobs",
+                "remote-customer-support-jobs", "remote-devops-sysadmin-jobs"):
         try:
             root = ET.fromstring(descargar(f"https://weworkremotely.com/categories/{cat}.rss"))
         except Exception as e:
@@ -629,9 +642,16 @@ def enviar(avisos, user, clave, destino, asunto=None):
                     f"<a href=\"{escape(a['url'])}\">{escape(a['titulo'])}</a></li>"
                     for a in avisos)
     msg.add_alternative(f"<ul>{filas}</ul>", subtype="html")
-    with smtplib.SMTP_SSL("smtp.gmail.com", 465, context=ssl.create_default_context()) as s:
-        s.login(user, clave)
-        s.send_message(msg)
+    try:
+        with smtplib.SMTP_SSL("smtp.gmail.com", 465, context=ssl.create_default_context()) as s:
+            s.login(user, clave)
+            s.send_message(msg)
+    except UnicodeEncodeError:
+        raise RuntimeError("La contraseña guardada tiene caracteres inválidos. "
+                           "Vuelve a escribirla: es la clave de aplicación de 16 letras de Google, sin espacios.")
+    except smtplib.SMTPAuthenticationError:
+        raise RuntimeError("Gmail rechazó el usuario o la contraseña. Usa una contraseña de aplicación "
+                           "de 16 letras (myaccount.google.com/apppasswords), no tu contraseña normal.")
 
 
 def main():

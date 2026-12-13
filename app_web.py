@@ -41,9 +41,10 @@ def limpiar(data):
 def guardar(data):
     cfg = limpiar(data)
     core.guardar_config(cfg)
+    # La cuenta de envío es fija: siempre se usan los secretos guardados,
+    # lo que envíe la página no puede cambiarlos.
     sec = core.cargar_secretos()
-    user = str(data.get("smtp_user", sec["smtp_user"])).strip()
-    clave = str(data.get("smtp_password") or sec["smtp_password"]).strip()
+    user, clave = sec["smtp_user"], sec["smtp_password"]
     core.guardar_secretos(user, clave, str(data.get("jooble_key") or "").strip() or None)
     return cfg, user, clave
 
@@ -96,10 +97,17 @@ class Handler(BaseHTTPRequestHandler):
         if not self._host_ok():
             return self._json({"error": "host"}, 403)
         if self.path == "/":
-            html = open(core.BASE / "interfaz.html", encoding="utf-8").read().replace("__TOKEN__", TOKEN)
+            html = open(core.ruta_recurso("interfaz.html"), encoding="utf-8").read().replace("__TOKEN__", TOKEN)
             body = html.encode("utf-8")
             self.send_response(200)
             self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+        elif self.path == "/estilos.css":
+            body = core.ruta_recurso("estilos.css").read_bytes()
+            self.send_response(200)
+            self.send_header("Content-Type", "text/css; charset=utf-8")
             self.send_header("Content-Length", str(len(body)))
             self.end_headers()
             self.wfile.write(body)
@@ -155,7 +163,7 @@ def repetir_busqueda():
             print("Búsqueda automática falló:", e)
 
 
-def main():
+def iniciar_servidor():
     servidor = None
     for puerto in PUERTOS:
         try:
@@ -166,6 +174,11 @@ def main():
     if not servidor:
         raise SystemExit("No encontré un puerto libre entre 8765 y 8775.")
     url = f"http://127.0.0.1:{servidor.server_address[1]}/"
+    return servidor, url
+
+
+def main():
+    servidor, url = iniciar_servidor()
     print(f"Buscador abierto en {url}\nDeja esta ventana abierta mientras lo uses. Ctrl+C para cerrar.")
     threading.Thread(target=repetir_busqueda, daemon=True).start()
     webbrowser.open(url)
