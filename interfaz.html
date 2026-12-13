@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="token" content="__TOKEN__">
+<title>Buscador de prácticas</title>
+<style>
+:root{
+  --niebla:#edf1f5; --papel:#ffffff; --tinta:#0f1e33; --pizarra:#5b6b7f; --linea:#d5dde6;
+  --azul:#1546a8; --azul-tx:#ffffff; --copihue:#d2342a; --campo:#f5f7fa;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --niebla:#0c1624; --papel:#132033; --tinta:#e8eef6; --pizarra:#93a3b8; --linea:#25364d;
+         --azul:#6f9bff; --azul-tx:#0c1624; --copihue:#ff6a5e; --campo:#0f1b2d; }
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--niebla);color:var(--tinta);
+  font:15px/1.5 "Segoe UI Variable","Segoe UI",system-ui,-apple-system,sans-serif}
+h1,h2,h3{margin:0;font-weight:600}
+.app{display:grid;grid-template-columns:360px 1fr;min-height:100%}
+aside{background:var(--papel);border-right:1px solid var(--linea);padding:28px 24px 96px;position:relative;
+  height:100vh;position:sticky;top:0;overflow-y:auto}
+main{padding:32px clamp(20px,4vw,56px) 64px;max-width:960px}
+.marca{font:600 26px/1.15 Georgia,"Times New Roman",serif;letter-spacing:-.01em}
+.sub{color:var(--pizarra);margin:6px 0 28px}
+aside h2{font-size:16px;margin:30px 0 12px}
+label{display:block;font-size:13px;color:var(--pizarra);margin:14px 0 5px}
+input[type=text],input[type=password],input[type=email],input[type=number],select,.chipbox{
+  width:100%;background:var(--campo);border:1px solid var(--linea);border-radius:8px;
+  padding:9px 11px;color:var(--tinta);font:inherit}
+input:focus-visible,select:focus-visible,button:focus-visible,.chipbox:focus-within{outline:2px solid var(--azul);outline-offset:1px}
+.chipbox{display:flex;flex-wrap:wrap;gap:6px;padding:6px}
+.chipbox input{flex:1;min-width:90px;border:0;background:transparent;padding:4px 5px;font:inherit;color:var(--tinta);outline:none}
+.chip{display:inline-flex;align-items:center;gap:4px;background:var(--papel);border:1px solid var(--linea);
+  border-radius:6px;padding:2px 4px 2px 9px;font-size:13px}
+.chip button{border:0;background:none;color:var(--pizarra);cursor:pointer;font-size:15px;line-height:1;padding:2px 5px}
+.ayuda{font-size:12.5px;color:var(--pizarra);margin:5px 0 0}
+.fila{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:7px 0}
+.fila span{font-size:14.5px}
+.sw{position:relative;width:38px;height:22px;flex:none}
+.sw input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+.sw i{position:absolute;inset:0;background:var(--linea);border-radius:99px;transition:background .15s}
+.sw i::after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .15s}
+.sw input:checked+i{background:var(--azul)}
+.sw input:checked+i::after{transform:translateX(16px)}
+.sw input:focus-visible+i{outline:2px solid var(--azul);outline-offset:2px}
+.dos{display:grid;grid-template-columns:1fr 84px;gap:10px;align-items:end}
+.btn{border:1px solid var(--linea);background:var(--papel);color:var(--tinta);border-radius:8px;padding:9px 14px;font:inherit;cursor:pointer}
+.btn:hover{border-color:var(--pizarra)}
+.btn.pri{background:var(--azul);color:var(--azul-tx);border-color:var(--azul);font-weight:600}
+.btn[disabled]{opacity:.6;cursor:progress}
+.pie{position:fixed;left:0;bottom:0;width:360px;background:var(--papel);border-top:1px solid var(--linea);padding:14px 24px}
+.pie .btn{width:100%}
+.cab{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:6px}
+.cab h2{font:600 24px/1.2 Georgia,"Times New Roman",serif}
+.cuenta{color:var(--pizarra);margin:2px 0 18px;min-height:22px}
+.filtro{margin-bottom:6px}
+.aviso{display:grid;grid-template-columns:14px 1fr;gap:10px;padding:14px 0;border-top:1px solid var(--linea)}
+.punto{width:9px;height:9px;border-radius:50%;margin-top:8px}
+.nuevo .punto{background:var(--copihue)}
+.aviso a{color:var(--tinta);text-decoration:none;font-weight:500;font-size:16px}
+.nuevo a{font-weight:650}
+.aviso a:hover{color:var(--azul);text-decoration:underline}
+.meta{color:var(--pizarra);font-size:13px;margin-top:2px}
+.meta b{font-weight:600;color:var(--tinta)}
+.det{color:var(--pizarra);font-size:13.5px;margin-top:4px;max-width:70ch}
+.aviso:last-child{border-bottom:1px solid var(--linea)}
+.vacio{padding:40px 0;color:var(--pizarra);max-width:52ch;border-top:1px solid var(--linea)}
+.vacio strong{display:block;color:var(--tinta);font-size:17px;margin-bottom:4px}
+.aviso-err{border:1px solid var(--copihue);border-radius:8px;padding:10px 14px;margin:0 0 14px;font-size:14px}
+.cargando .aviso{opacity:.35}
+.toast{position:fixed;right:20px;bottom:20px;background:var(--tinta);color:var(--niebla);padding:11px 16px;border-radius:8px;
+  max-width:min(420px,calc(100vw - 40px));opacity:0;transform:translateY(8px);transition:opacity .2s,transform .2s;pointer-events:none}
+.toast.on{opacity:1;transform:none}
+@media (max-width:860px){
+  .app{grid-template-columns:1fr}
+  aside{position:static;height:auto;border-right:0;border-bottom:1px solid var(--linea);padding-bottom:24px}
+  .pie{position:static;width:auto;border:0;padding:18px 0 0}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside>
+  <div class="marca">Buscador de prácticas</div>
+  <p class="sub">Revisa varios portales por ti y te avisa por correo cuando aparece algo nuevo.</p>
+
+  <h2>Qué busco</h2>
+  <label for="carrera">Carrera o área</label>
+  <select id="carrera"></select>
+  <label for="pal">Palabras del cargo</label>
+  <div class="chipbox" id="chips"><input id="pal" type="text" placeholder="Escribe y pulsa Enter"></div>
+  <p class="ayuda">Un aviso aparece si menciona alguna de estas palabras.</p>
+  <div class="fila" style="margin-top:12px"><span>Prácticas y pasantías</span><label class="sw"><input type="checkbox" id="tpr"><i></i></label></div>
+  <div class="fila"><span>Cargos junior o sin experiencia</span><label class="sw"><input type="checkbox" id="tju"><i></i></label></div>
+  <label for="ubic">Ubicación</label>
+  <input type="text" id="ubic" placeholder="Ej: Los Lagos, Santiago">
+  <p class="ayuda">Si la dejas vacía, busca en todo Chile.</p>
+  <div class="fila"><span>Incluir trabajos remotos</span><label class="sw"><input type="checkbox" id="rem"><i></i></label></div>
+  <div class="fila"><span>Incluir avisos en inglés</span><label class="sw"><input type="checkbox" id="ing"><i></i></label></div>
+  <p class="ayuda">Activa o desactiva todos los portales en inglés (Remotive, Himalayas, etc.).</p>
+
+  <h2>Dónde busco</h2>
+  <p class="ayuda" style="margin:0 0 4px">Portales de Chile</p>
+  <div class="fila"><span>Chiletrabajos (últimos avisos)</span><label class="sw"><input type="checkbox" data-f="chiletrabajos"><i></i></label></div>
+  <div class="fila"><span>Chiletrabajos (categoría prácticas)</span><label class="sw"><input type="checkbox" data-f="chiletrabajos_practicas"><i></i></label></div>
+  <div class="fila"><span>Jooble</span><label class="sw"><input type="checkbox" data-f="jooble"><i></i></label></div>
+  <div class="fila"><span>Computrabajo</span><label class="sw"><input type="checkbox" data-f="computrabajo"><i></i></label></div>
+  <div class="fila"><span>FirstJob</span><label class="sw"><input type="checkbox" data-f="firstjob"><i></i></label></div>
+  <div class="fila"><span>Get on Board</span><label class="sw"><input type="checkbox" data-f="getonboard"><i></i></label></div>
+  <div class="fila"><span>LinkedIn (búsqueda pública)</span><label class="sw"><input type="checkbox" data-f="linkedin"><i></i></label></div>
+  <div class="dos"><div class="ayuda" style="margin:0">Páginas que lee de FirstJob</div><div><input type="number" id="pag" min="1" max="10" aria-label="Páginas de FirstJob"></div></div>
+  <label for="jkey">Clave de la API de Jooble (opcional)</label>
+  <input type="password" id="jkey" autocomplete="off">
+  <p class="ayuda">Si Jooble te bloquea, pide una clave gratis en jooble.org/api/about y pégala aquí.</p>
+  <p class="ayuda" style="margin:14px 0 4px">Trabajo remoto, avisos en inglés</p>
+  <div class="fila"><span>Remotive</span><label class="sw"><input type="checkbox" data-f="remotive"><i></i></label></div>
+  <div class="fila"><span>RemoteOK</span><label class="sw"><input type="checkbox" data-f="remoteok"><i></i></label></div>
+  <div class="fila"><span>We Work Remotely</span><label class="sw"><input type="checkbox" data-f="weworkremotely"><i></i></label></div>
+  <div class="fila"><span>Himalayas</span><label class="sw"><input type="checkbox" data-f="himalayas"><i></i></label></div>
+  <div class="fila"><span>Jobicy</span><label class="sw"><input type="checkbox" data-f="jobicy"><i></i></label></div>
+  <div class="fila"><span>Working Nomads</span><label class="sw"><input type="checkbox" data-f="workingnomads"><i></i></label></div>
+  <p class="ayuda">Solo muestran avisos abiertos a candidatos de Chile, de Latinoamérica o de cualquier país. Necesitan el tick «Incluir avisos en inglés».</p>
+
+  <h2>Avisos por correo</h2>
+  <label for="user">Gmail que envía</label>
+  <input type="email" id="user" autocomplete="off">
+  <label for="clave">Contraseña de aplicación</label>
+  <input type="password" id="clave" autocomplete="new-password">
+  <p class="ayuda" id="ayclave">Es la clave de 16 letras que crea Google, no tu contraseña normal.</p>
+  <label for="dest">Recibir los avisos en</label>
+  <input type="email" id="dest" placeholder="Si lo dejas vacío, el mismo Gmail">
+  <div class="fila" style="margin-top:10px"><span>Enviar lo nuevo en cada búsqueda</span><label class="sw"><input type="checkbox" id="env"><i></i></label></div>
+  <label for="horas">Repetir la búsqueda cada (horas)</label>
+  <input type="number" id="horas" min="0" max="48" step="1">
+  <p class="ayuda">Con 0 solo busca cuando tú pulsas el botón. Si pones horas, la ventana negra de comandos debe seguir abierta.</p>
+  <p style="margin-top:16px"><button class="btn" id="prueba" type="button">Enviar correo de prueba</button></p>
+
+  <div class="pie"><button class="btn" id="guardar" type="button">Guardar ajustes</button></div>
+</aside>
+
+<main>
+  <div class="cab">
+    <h2>Avisos que coinciden</h2>
+    <button class="btn pri" id="buscar" type="button">Buscar ahora</button>
+  </div>
+  <p class="cuenta" id="cuenta"></p>
+  <div id="errores"></div>
+  <input type="text" class="filtro" id="filtro" placeholder="Filtrar los resultados por palabra" hidden>
+  <div id="lista"></div>
+</main>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const TOKEN = document.querySelector('meta[name=token]').content;
+const $ = id => document.getElementById(id);
+let presets = {}, palabras = [], avisos = [], tieneClave = false;
+
+async function api(ruta, cuerpo) {
+  const r = await fetch(ruta, {
+    method: cuerpo ? "POST" : "GET",
+    headers: {"X-Token": TOKEN, "Content-Type": "application/json"},
+    body: cuerpo ? JSON.stringify(cuerpo) : undefined
+  });
+  const d = await r.json();
+  if (!r.ok) throw new Error(d.error || "Algo salió mal");
+  return d;
+}
+let tt;
+function aviso(txt) {
+  const t = $("toast"); t.textContent = txt; t.classList.add("on");
+  clearTimeout(tt); tt = setTimeout(() => t.classList.remove("on"), 4200);
+}
+function dibujarChips() {
+  document.querySelectorAll("#chips .chip").forEach(c => c.remove());
+  palabras.forEach((p, i) => {
+    const c = document.createElement("span"); c.className = "chip"; c.textContent = p;
+    const b = document.createElement("button"); b.type = "button"; b.textContent = "×";
+    b.setAttribute("aria-label", "Quitar " + p);
+    b.onclick = () => { palabras.splice(i, 1); dibujarChips(); };
+    c.appendChild(b); $("chips").insertBefore(c, $("pal"));
+  });
+}
+function agregarPalabra() {
+  $("pal").value.split(",").map(s => s.trim()).filter(Boolean).forEach(p => {
+    if (!palabras.includes(p)) palabras.push(p);
+  });
+  $("pal").value = ""; dibujarChips();
+}
+$("pal").addEventListener("keydown", e => {
+  if (e.key === "Enter" || e.key === ",") { e.preventDefault(); agregarPalabra(); }
+  if (e.key === "Backspace" && !$("pal").value && palabras.length) { palabras.pop(); dibujarChips(); }
+});
+$("pal").addEventListener("blur", agregarPalabra);
+$("carrera").addEventListener("change", () => {
+  const p = presets[$("carrera").value] || [];
+  if (p.length) { palabras = [...p]; dibujarChips(); }
+});
+
+function leer() {
+  agregarPalabra();
+  const f = {}; document.querySelectorAll("[data-f]").forEach(c => f[c.dataset.f] = c.checked);
+  return {
+    carrera: $("carrera").value, palabras_rol: palabras,
+    tipo_practica: $("tpr").checked, tipo_junior: $("tju").checked,
+    ubicacion: $("ubic").value, incluir_remoto: $("rem").checked, incluir_ingles: $("ing").checked,
+    fuentes: f, firstjob_paginas: +$("pag").value || 4,
+    correo_destino: $("dest").value, enviar_auto: $("env").checked,
+    auto_horas: +$("horas").value || 0,
+    smtp_user: $("user").value, smtp_password: $("clave").value, jooble_key: $("jkey").value
+  };
+}
+function poner(d) {
+  const c = d.config; presets = d.presets;
+  $("carrera").innerHTML = Object.keys(presets).map(k => `<option>${k}</option>`).join("");
+  $("carrera").value = c.carrera; palabras = [...c.palabras_rol]; dibujarChips();
+  $("tpr").checked = c.tipo_practica; $("tju").checked = c.tipo_junior;
+  $("ubic").value = c.ubicacion; $("rem").checked = c.incluir_remoto; $("ing").checked = c.incluir_ingles !== false;
+  document.querySelectorAll("[data-f]").forEach(x => x.checked = !!c.fuentes[x.dataset.f]);
+  $("pag").value = c.firstjob_paginas; $("dest").value = c.correo_destino;
+  $("env").checked = c.enviar_auto; $("horas").value = c.auto_horas;
+  $("user").value = d.smtp_user; tieneClave = d.tiene_clave;
+  $("clave").placeholder = tieneClave ? "Ya está guardada" : "";
+  $("jkey").placeholder = d.tiene_jooble ? "Ya está guardada" : "";
+}
+function mostrar(r) {
+  avisos = r.avisos || [];
+  const nuevos = avisos.filter(a => a.nuevo).length;
+  $("cuenta").textContent = r.cuando
+    ? `${avisos.length} avisos, ${nuevos} nuevos. Última búsqueda: ${r.cuando}.` + (r.correo ? " " + r.correo : "")
+    : "";
+  $("errores").innerHTML = "";
+  if (r.errores && r.errores.length) {
+    const d = document.createElement("div"); d.className = "aviso-err";
+    d.textContent = "No pude leer: " + r.errores.join(" · ") + ". Las demás fuentes sí respondieron.";
+    $("errores").appendChild(d);
+  }
+  $("filtro").hidden = avisos.length === 0;
+  dibujarLista();
+}
+function dibujarLista() {
+  const q = $("filtro").value.trim().toLowerCase();
+  const l = $("lista"); l.textContent = "";
+  const vis = avisos.filter(a => !q || (a.titulo + " " + a.detalle).toLowerCase().includes(q));
+  if (!vis.length) {
+    const v = document.createElement("div"); v.className = "vacio";
+    const s = document.createElement("strong");
+    s.textContent = avisos.length ? "Ningún aviso coincide con ese filtro" : "Todavía no hay resultados";
+    v.append(s, avisos.length ? "Prueba con otra palabra." :
+      "Pulsa «Buscar ahora» y verás aquí los avisos que coinciden con tus palabras.");
+    l.appendChild(v); return;
+  }
+  vis.forEach(a => {
+    const d = document.createElement("div"); d.className = "aviso" + (a.nuevo ? " nuevo" : "");
+    const p = document.createElement("span"); p.className = "punto"; p.title = a.nuevo ? "Nuevo" : "";
+    const c = document.createElement("div");
+    const t = document.createElement("a"); t.href = a.url; t.target = "_blank"; t.rel = "noopener noreferrer"; t.textContent = a.titulo;
+    const m = document.createElement("div"); m.className = "meta";
+    const b = document.createElement("b"); b.textContent = a.fuente;
+    m.append(b, a.nuevo ? " · nuevo" : ""); c.append(t, m);
+    if (a.detalle) { const x = document.createElement("div"); x.className = "det"; x.textContent = a.detalle; c.appendChild(x); }
+    d.append(p, c); l.appendChild(d);
+  });
+}
+$("filtro").addEventListener("input", dibujarLista);
+
+async function accion(btn, txt, fn) {
+  const orig = btn.textContent; btn.disabled = true; btn.textContent = txt;
+  try { await fn(); } catch (e) { aviso(e.message); }
+  btn.disabled = false; btn.textContent = orig;
+}
+$("buscar").onclick = () => accion($("buscar"), "Buscando…", async () => {
+  $("lista").classList.add("cargando");
+  try { mostrar(await api("/api/buscar", leer())); $("clave").value = ""; $("jkey").value = ""; tieneClave = tieneClave || true; }
+  finally { $("lista").classList.remove("cargando"); }
+});
+$("guardar").onclick = () => accion($("guardar"), "Guardando…", async () => {
+  await api("/api/guardar", leer()); $("clave").value = ""; $("jkey").value = ""; aviso("Ajustes guardados.");
+});
+$("prueba").onclick = () => accion($("prueba"), "Enviando…", async () => {
+  const r = await api("/api/prueba", leer()); $("clave").value = ""; $("jkey").value = ""; aviso("Correo de prueba enviado a " + r.destino + ".");
+});
+
+api("/api/estado").then(d => { poner(d); if (d.ultimo && d.ultimo.cuando) mostrar(d.ultimo); else mostrar({}); })
+  .catch(e => aviso(e.message));
+</script>
+</body>
+</html>

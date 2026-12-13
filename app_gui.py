@@ -51,13 +51,15 @@ class App:
         ttk.Entry(f1, textvariable=self.v_ubic, width=38).grid(row=3, column=1, sticky="w", **pad)
         self.v_remoto = tk.BooleanVar(value=c["incluir_remoto"])
         ttk.Checkbutton(f1, text="Incluir remotos", variable=self.v_remoto).grid(row=3, column=2, sticky="w", **pad)
+        self.v_ingles = tk.BooleanVar(value=c.get("incluir_ingles", True))
+        ttk.Checkbutton(f1, text="Incluir avisos en inglés", variable=self.v_ingles).grid(row=3, column=3, sticky="w", **pad)
         f1.columnconfigure(1, weight=1)
 
         # --- dónde busco
         f2 = ttk.LabelFrame(marco, text="Dónde busco", padding=8)
         f2.pack(fill="x", pady=6)
         self.v_fuentes = {}
-        nombres = {"chiletrabajos": "Chiletrabajos", "firstjob": "FirstJob", "getonboard": "Get on Board"}
+        nombres = {"chiletrabajos": "Chiletrabajos", "firstjob": "FirstJob", "getonboard": "Get on Board", "jooble": "Jooble", "computrabajo": "Computrabajo", "chiletrabajos_practicas": "Chiletrabajos prácticas", "remotive": "Remotive", "remoteok": "RemoteOK", "weworkremotely": "We Work Remotely", "himalayas": "Himalayas", "jobicy": "Jobicy", "workingnomads": "Working Nomads", "linkedin": "LinkedIn"}
         for i, (k, n) in enumerate(nombres.items()):
             self.v_fuentes[k] = tk.BooleanVar(value=c["fuentes"].get(k, True))
             ttk.Checkbutton(f2, text=n, variable=self.v_fuentes[k]).grid(row=0, column=i, sticky="w", **pad)
@@ -131,7 +133,7 @@ class App:
         self.cfg = {
             "carrera": self.v_carrera.get(), "palabras_rol": palabras,
             "tipo_practica": self.v_practica.get(), "tipo_junior": self.v_junior.get(),
-            "ubicacion": self.v_ubic.get().strip(), "incluir_remoto": self.v_remoto.get(),
+            "ubicacion": self.v_ubic.get().strip(), "incluir_remoto": self.v_remoto.get(), "incluir_ingles": self.v_ingles.get(),
             "fuentes": {k: v.get() for k, v in self.v_fuentes.items()},
             "firstjob_paginas": pag, "correo_destino": self.v_dest.get().strip(),
             "enviar_auto": self.v_envauto.get(), "auto_horas": horas,
@@ -164,11 +166,11 @@ class App:
         user, clave, destino = self._creds()
         avisos, errores = core.buscar(cfg)
         vistos = core.cargar_vistos()
-        nuevos_urls = {a["url"] for a in avisos if a["url"] not in vistos}
+        nuevos_urls = {core.clave(a) for a in avisos if core.clave(a) not in vistos}
         msg_correo = ""
         if cfg["enviar_auto"] and nuevos_urls and user and clave:
             try:
-                core.enviar([a for a in avisos if a["url"] in nuevos_urls], user, clave, destino)
+                core.enviar([a for a in avisos if core.clave(a) in nuevos_urls], user, clave, destino)
                 core.guardar_vistos(vistos | nuevos_urls)
                 msg_correo = f" Correo enviado ({len(nuevos_urls)} nuevos)."
             except Exception as e:
@@ -178,8 +180,8 @@ class App:
     def _mostrar(self, avisos, nuevos_urls, errores, msg_correo):
         self.tree.delete(*self.tree.get_children())
         self.urls.clear()
-        for a in sorted(avisos, key=lambda x: x["url"] not in nuevos_urls):
-            iid = self.tree.insert("", "end", values=("●" if a["url"] in nuevos_urls else "", a["fuente"], a["titulo"]))
+        for a in sorted(avisos, key=lambda x: core.clave(x) not in nuevos_urls):
+            iid = self.tree.insert("", "end", values=("●" if core.clave(a) in nuevos_urls else "", a["fuente"], a["titulo"]))
             self.urls[iid] = a["url"]
         txt = f"{len(avisos)} avisos, {len(nuevos_urls)} nuevos.{msg_correo}"
         if errores:
